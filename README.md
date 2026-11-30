@@ -55,6 +55,6 @@ Update `data/political/officeholders.json` whenever a seat changes.
 
 ## Credits and license
 
-Redlining polygons: Robert K. Nelson, LaDale Winling, et al., *Mapping Inequality: Redlining in New Deal America*, Digital Scholarship Lab, University of Richmond — CC BY-NC-SA 4.0 (credit shown on the map). Basemap © OpenStreetMap contributors © CARTO. Census, FEMA and EPA data are U.S. government works.
+Redlining polygons: Robert K. Nelson, LaDale Winling, et al., *Mapping Inequality: Redlining in New Deal America*, Digital Scholarship Lab, University of Richmond — CC BY-NC-SA 4.0 (credit shown on the map). Basemap: [OpenFreeMap](https://openfreemap.org) dark style, © OpenMapTiles, data © OpenStreetMap contributors. Census, FEMA and EPA data are U.S. government works.
 
 Built with Leaflet, chroma.js and noUiSlider.
