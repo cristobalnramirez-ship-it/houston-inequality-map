@@ -96,7 +96,7 @@ def main():
     for fid, d in fac.items():
         if not (d['lat'] and d['lon']):
             continue
-        top = sorted(((k, v) for k, v in chem_air[fid].items() if v > 0), key=lambda kv: -kv[1])[:3]
+        top = sorted(((k, v) for k, v in chem_air[fid].items() if v >= 0.5), key=lambda kv: -kv[1])[:3]
         p = {k: d[k] for k in ('tri_facility_id', 'facility_name', 'address', 'parent', 'industry')}
         p.update({'air_lb': round(d['air_lb']), 'carcinogen_air_lb': round(d['carcinogen_air_lb']),
                   'total_lb': round(d['total_lb']), 'n_chemicals': len(d['chems']),
