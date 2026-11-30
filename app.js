@@ -100,6 +100,9 @@
   // ── Map ────────────────────────────────────────────────────
   function initMap() {
     state.map = L.map('map', { center: [29.76, -95.37], zoom: 11 });
+    // Facility points get their own pane above all polygon layers, whatever order layers are switched on.
+    state.map.createPane('points');
+    state.map.getPane('points').style.zIndex = 450;
     // Basemap: OpenFreeMap's dark vector style (free, no API key). CARTO's raster tiles have
     // required a key since 2026-09-25. Falls back to OpenStreetMap raster tiles without WebGL.
     var BASEMAP_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
@@ -310,6 +313,7 @@
     data.features.forEach(function (f) {
       var c = f.geometry.coordinates, p = f.properties, air = p.air_lb || 0;
       var m = L.circleMarker([c[1], c[0]], {
+        pane: 'points',
         radius: triRadius(air),
         fillColor: air > 0 ? '#ff8c00' : '#9ca3af', fillOpacity: air > 0 ? 0.55 : 0.6,
         color: air > 0 ? '#ffb366' : '#d1d5db', weight: 1,
