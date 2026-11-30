@@ -7,7 +7,7 @@ Python scripts that fetch the map's data from public sources. None of them gener
 | Script | Source | API Key? | Notes |
 |--------|--------|----------|-------|
 | `fetch_redlining.py` | Mapping Inequality census crosswalk | No | Downloads HOLC areas and dissolves tract-split pieces (needs `shapely`) |
-| `fetch_tri.py` | EPA Envirofacts REST API | No | TRI toxic release facilities in Harris County |
+| `build_tri.py` | EPA TRI Basic Data File (CSV download) | No | Toxic-release facilities in Harris County, with releases by chemical |
 | `fetch_census.py` | TIGERweb + Census ACS API | **Yes** (free) | Tract geometry + income/demographics |
 | `fetch_flood_zones.py` | FEMA NFHL ArcGIS REST | No | Flood hazard areas (paginated, may be slow) |
 | `build_capital_flow.py` | Zillow ZHVI/ZORI + Census ACS | No | Builds data/capital/capital_flow.geojson (descriptive indicators, no composite score) |
@@ -17,7 +17,7 @@ Python scripts that fetch the map's data from public sources. None of them gener
 ```bash
 # No API key needed
 python fetch_redlining.py
-python fetch_tri.py
+python build_tri.py --csv tri_2024_tx.csv --county HARRIS --out ../data/environment/tri_sites.geojson
 
 # Slow — FEMA API can take several minutes
 python fetch_flood_zones.py

@@ -17,7 +17,7 @@
   <script src="https://unpkg.com/chroma-js@2.4.2/chroma.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/nouislider@15.7.1/dist/nouislider.min.css" />
   <script src="https://unpkg.com/nouislider@15.7.1/dist/nouislider.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=20261130">
+  <link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
   <header id="header">
@@ -111,10 +111,14 @@
         <label class="layer-toggle">
           <input type="checkbox" id="layer-pollution" data-layer="pollution">
           <span class="toggle-switch"></span>
-          <span class="layer-name">EPA Toxics Release Inventory Facilities</span>
+          <span class="layer-name">Toxic Releases (EPA)</span>
         </label>
         <div class="layer-legend" id="legend-pollution">
-          <div class="legend-item"><span class="legend-circle"></span> Registered TRI facility</div>
+          <div class="legend-item"><span class="tri-dot" style="width:10px;height:10px"></span> 10,000 lb into the air</div>
+          <div class="legend-item"><span class="tri-dot" style="width:19px;height:19px"></span> 100,000 lb</div>
+          <div class="legend-item"><span class="tri-dot" style="width:47px;height:47px"></span> 1,000,000 lb</div>
+          <div class="legend-item"><span class="tri-dot none" style="width:6px;height:6px"></span> No air releases reported</div>
+          <p class="legend-note">Facilities reporting to the EPA Toxics Release Inventory, 2024, sized by on-site air releases. Harris County total: 10.9 million lb, 2.1 million of it carcinogens. Releases are not exposure. Click a facility for chemicals and totals.</p>
         </div>
       </div>
 
@@ -251,12 +255,13 @@
         <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer (extract; may be incomplete — check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a> for any specific address).</li>
         <li><strong>Capital Flow:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026; Census ACS 2020–24 5-year estimates by ZIP Code Tabulation Area via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Descriptive measures only — no composite risk score.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act loan records from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract. <strong>Home ownership</strong> (in Capital Flow): Harris Central Appraisal District 2026 certified roll. Owner types come from published keyword rules; large operators are matched by holding-company name or the operator's own office address; company-held homes built in the last two years (mostly developer inventory) are left out. Method and a check against the Kinder Institute's 2026 count: <code>scripts/capital/METHOD.md</code>.</li>
+        <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 361 Harris County facilities, with self-reported releases by chemical. TRI covers listed industries above reporting thresholds and reports releases, not exposure.</li>
         <li><strong>Political districts:</strong> Census TIGERweb, Harris County and City of Houston boundaries; officeholders as of Sept 27, 2026 from official rosters (see <code>data/political/officeholders.json</code>).</li>
       </ul>
       <p class="note">The timeline cards and freeway layer change by decade. Census layers show a single recent period and do not change with the timeline. HOLC maps recorded lending judgments that the FHA and private lenders already applied; historians debate how much the maps themselves caused.</p>
     </div>
   </div>
 
-  <script src="app.js?v=20261130b"></script>
+  <script src="app.js?v=20261130c"></script>
 </body>
 </html>

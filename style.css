@@ -1036,3 +1036,8 @@ a:hover {
 .spark-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); margin-top: 2px; }
 .moe { color: var(--text-dim); font-weight: 400; font-size: 11px; }
 .capital-select optgroup { background: #161b22; color: var(--text-muted); }
+
+/* TRI legend: circles drawn to the same scale as the map markers (diameter = 2 x radius) */
+.tri-dot { display: inline-block; border-radius: 50%; background: rgba(255, 140, 0, 0.55); border: 1px solid #ffb366;
+  margin-right: 8px; vertical-align: middle; flex-shrink: 0; }
+.tri-dot.none { background: rgba(156, 163, 175, 0.6); border-color: #d1d5db; }

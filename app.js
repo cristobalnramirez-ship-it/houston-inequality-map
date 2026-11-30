@@ -12,7 +12,7 @@
   var ACS_LABEL = 'ACS 2018–22'; // Census ACS 5-year estimates
   var DECADE_MIN = 1930;
   var DECADE_MAX = 2020;
-  var LOAD_TRI = false;
+  var LOAD_TRI = true;   // data/environment/tri_sites.geojson, built by scripts/build_tri.py from EPA TRI
   var LOAD_LENDING = true;  // data/capital/hmda_tracts.geojson, built by scripts/capital/build_hmda_tracts.py
 
   // ── State ──────────────────────────────────────────────────
@@ -139,7 +139,6 @@
       capital: 'data/capital/capital_flow.geojson',
       political: 'data/political/districts.geojson',
     };
-    // Optional layer: set to true after scripts/fetch_tri.py has written real EPA TRI data.
     if (LOAD_TRI) files.pollution = 'data/environment/tri_sites.geojson';
     if (LOAD_LENDING) files.lending = 'data/capital/hmda_tracts.geojson';
     var loads = Object.keys(files).map(function (k) {
@@ -298,18 +297,26 @@
     }).addTo(group);
   }
 
-  // Real EPA TRI facilities (name + location only). The layer stays hidden until
-  // scripts/fetch_tri.py has produced data/environment/tri_sites.geojson.
+  // Circle area is proportional to on-site air releases (pounds, TRI reporting year).
+  function triRadius(lb) { return lb > 0 ? Math.max(3, Math.min(30, 3 + 27 * Math.sqrt(lb / 1700000))) : 3; }
+  function lbs(v) { return v == null ? '—' : Math.round(v).toLocaleString() + ' lb'; }
+
   function buildPollutionLayer() {
     var group = state.layerGroups.pollution;
     group.clearLayers();
     var data = state.layerData.pollution;
     if (!data) return;
+    // Features come largest first, so smaller circles are drawn on top and stay clickable.
     data.features.forEach(function (f) {
-      var c = f.geometry.coordinates;
-      var m = L.circleMarker([c[1], c[0]], { radius: 5, fillColor: '#ff8c00', fillOpacity: 0.8, color: '#ffb366', weight: 1 });
+      var c = f.geometry.coordinates, p = f.properties, air = p.air_lb || 0;
+      var m = L.circleMarker([c[1], c[0]], {
+        radius: triRadius(air),
+        fillColor: air > 0 ? '#ff8c00' : '#9ca3af', fillOpacity: air > 0 ? 0.55 : 0.6,
+        color: air > 0 ? '#ffb366' : '#d1d5db', weight: 1,
+      });
       onClick(m, function () { showInfoPanel(f, 'pollution'); });
-      m.bindTooltip(esc(f.properties.facility_name || 'TRI facility'), { className: 'dark-tooltip' });
+      m.bindTooltip('<strong>' + esc(p.facility_name || 'TRI facility') + '</strong><br>Air releases: ' + lbs(air),
+        { className: 'dark-tooltip' });
       m.addTo(group);
     });
   }
@@ -638,9 +645,21 @@
             link('https://msc.fema.gov/portal/home', 'FEMA Flood Map Service Center') + '.'));
     },
     pollution: function (p) {
+      var m = (state.layerData.pollution || {}).metadata || {};
+      var chems = (p.top_chemicals || []).map(function (c) { return row(esc(c[0]), lbs(c[1])); }).join('');
       return '<h3>' + esc(p.facility_name || 'TRI facility') + '</h3>' +
-        section('EPA Toxics Release Inventory', row('Industry', esc(p.industry || '—')) + row('TRI ID', esc(p.tri_facility_id || '—'))) +
-        section('', note('Registered TRI facility. Release totals are not loaded on this map.'));
+        section('Facility', (p.parent ? row('Parent company', esc(p.parent)) : '') + row('Industry', esc(p.industry || '—')) +
+          row('Address', esc(p.address || '—'))) +
+        section('Reported releases (EPA TRI, ' + esc(m.year || '') + ')',
+          row('Released into the air on site', lbs(p.air_lb), 'color:var(--accent);font-weight:600;') +
+          row('…of which carcinogens', lbs(p.carcinogen_air_lb)) +
+          row('Total releases, incl. off-site disposal', lbs(p.total_lb)) +
+          row('Chemicals reported', p.n_chemicals != null ? p.n_chemicals : '—') +
+          (p.dioxin_g ? row('Dioxins (reported in grams)', p.dioxin_g + ' g') : '')) +
+        (chems ? section('Largest air releases', chems) : '') +
+        section('', note('Self-reported to the U.S. EPA Toxics Release Inventory by facilities above reporting thresholds. ' +
+          'Releases are not the same as exposure or health risk. Carcinogens are chemicals TRI flags as OSHA carcinogens. TRI ID ' +
+          esc(p.tri_facility_id) + '. Source: ' + link(m.source_url || 'https://www.epa.gov/toxics-release-inventory-tri-program', 'EPA TRI') + '.'));
     },
     capital: function (p) {
       var m = capitalMeta();
