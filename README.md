@@ -1,5 +1,7 @@
 # Houston Inequality Map
 
+**Live map:** https://cristobalnramirez.github.io/houston-inequality-map/
+
 An interactive map of Houston that layers the 1930s federal redlining grades with the freeways built through the city's Black and Mexican-American neighborhoods, FEMA floodplains, current Census income and race data, and today's political districts. A timeline (1930s–2020s) steps through sourced historical events and shows the freeway network as it was built.
 
 ## Run it
