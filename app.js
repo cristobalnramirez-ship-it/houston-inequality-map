@@ -27,6 +27,7 @@
     politicalType: 'congressional',
     capitalIndicator: 'value_change_10y',
     lendingIndicator: 'investor_share',
+    evictionsIndicator: 'filing_rate',
   };
 
   // ── Colors ─────────────────────────────────────────────────
@@ -119,7 +120,7 @@
     state.map.attributionControl.addAttribution(
       'Redlining: <a href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Mapping Inequality</a> (Nelson, Winling et al., CC BY-NC)'
     );
-    ['redlining', 'highways', 'income', 'race', 'floods', 'pollution', 'capital', 'lending', 'political'].forEach(function (n) {
+    ['redlining', 'highways', 'income', 'race', 'floods', 'pollution', 'capital', 'lending', 'evictions', 'political'].forEach(function (n) {
       state.layerGroups[n] = L.layerGroup();
     });
   }
@@ -144,6 +145,7 @@
     };
     if (LOAD_TRI) files.pollution = 'data/environment/tri_sites.geojson';
     if (LOAD_LENDING) files.lending = 'data/capital/hmda_tracts.geojson';
+    files.evictions = 'data/housing/evictions_tracts.geojson';
     var loads = Object.keys(files).map(function (k) {
       return getJSON(files[k]).then(function (d) { state.layerData[k] = d; });
     });
@@ -368,6 +370,7 @@
     pollution: buildPollutionLayer,
     capital: buildCapitalLayer,
     lending: buildLendingLayer,
+    evictions: buildEvictionsLayer,
     political: buildPoliticalLayer,
   };
 
@@ -585,6 +588,79 @@
     if (state.layerData.lending) updateLendingLegend();
   }
 
+  // ── Eviction filings (Eviction Lab ETS, by census tract) ──
+  var EVICTION_INDICATORS = {
+    filing_rate: { short: 'Filings per 100 renter households',
+      scale: chroma.scale(['#ffffcc', '#fd8d3c', '#800026']).domain([0, 10, 20]), min: '0', max: '20+',
+      fmt: function (v) { return v == null ? 'No data' : v.toFixed(1); },
+      desc: 'Eviction cases filed in {period}, per 100 renter households (Census ACS 2020–24). A filing is a case opened in a justice court, not a completed eviction; landlords sometimes file more than once against the same household. Countywide: {crate}.' },
+    filings_12mo: { short: 'Eviction filings',
+      scale: chroma.scale(['#ffffcc', '#fd8d3c', '#800026']).domain([0, 100, 250]), min: '0', max: '250+',
+      fmt: function (v) { return v == null ? 'No data' : v.toLocaleString(); },
+      desc: 'Number of eviction cases filed, {period}. Tracts with large apartment complexes stand out. Countywide: {ctotal} placed in a tract.' },
+    change_vs_2324: { short: 'Change from 2023–24',
+      scale: chroma.scale(DIVERGING).domain([-50, 0, 50]), min: '−50%', max: '+50%',
+      fmt: function (v) { return signed(v, '%'); },
+      desc: 'Filings in {period} compared with the average for the same months in 2023 and 2024, the Eviction Lab’s current baseline. Blue = fewer, red = more. Left grey where the baseline is under 20 filings a year. Countywide: {c2324}.' },
+    change_vs_pre: { short: 'Change from 2012–15',
+      scale: chroma.scale(DIVERGING).domain([-100, 0, 100]), min: '−100%', max: '+100%',
+      fmt: function (v) { return signed(v, '%'); },
+      desc: 'Filings in {period} compared with the average for the same months in 2012–2015, the Eviction Lab’s pre-pandemic baseline for Houston. New apartment construction since then drives many of the largest increases. Grey where the baseline is under 20 filings a year. Countywide: {cpre}.' },
+  };
+
+  function evictionsMeta() { return (state.layerData.evictions || {}).metadata || {}; }
+  function fillEvictions(t) {
+    var m = evictionsMeta(), c = m.county || {};
+    return t.replace('{period}', m.period || '')
+      .replace('{crate}', c.filing_rate != null ? c.filing_rate.toFixed(1) : '—')
+      .replace('{ctotal}', c.filings_12mo != null ? c.filings_12mo.toLocaleString() : '—')
+      .replace('{c2324}', signed(c.change_vs_2324, '%'))
+      .replace('{cpre}', signed(c.change_vs_pre, '%'));
+  }
+
+  function updateEvictionsLegend() {
+    var def = EVICTION_INDICATORS[state.evictionsIndicator];
+    var dom = def.scale.domain(), stops = [];
+    for (var i = 0; i <= 8; i++) stops.push(def.scale(dom[0] + (dom[dom.length - 1] - dom[0]) * i / 8).hex());
+    document.getElementById('evictions-gradient').style.background = 'linear-gradient(to right, ' + stops.join(', ') + ')';
+    document.getElementById('evictions-range-min').textContent = def.min;
+    document.getElementById('evictions-range-max').textContent = def.max;
+    document.getElementById('evictions-indicator-desc').textContent = fillEvictions(def.desc);
+  }
+
+  function buildEvictionsLayer() {
+    var group = state.layerGroups.evictions;
+    group.clearLayers();
+    var data = state.layerData.evictions;
+    if (!data) return;
+    var key = state.evictionsIndicator, def = EVICTION_INDICATORS[key];
+    updateEvictionsLegend();
+    L.geoJSON(data, {
+      style: function (f) {
+        var v = f.properties[key];
+        return { fillColor: v != null ? def.scale(v).hex() : NO_DATA, fillOpacity: 0.7, color: 'rgba(255,255,255,0.12)', weight: 0.6 };
+      },
+      onEachFeature: function (f, layer) {
+        onClick(layer, function () { showInfoPanel(f, 'evictions'); });
+        layer.bindTooltip(function () {
+          return '<strong>' + esc(f.properties.name) + '</strong><br>' + def.short + ': ' + def.fmt(f.properties[key]);
+        }, { sticky: true, className: 'dark-tooltip' });
+        layer.on('mouseover', function () { layer.setStyle({ fillOpacity: 0.85, weight: 2, color: 'rgba(255,255,255,0.5)' }); });
+        layer.on('mouseout', function () { layer.setStyle({ fillOpacity: 0.7, weight: 0.6, color: 'rgba(255,255,255,0.12)' }); });
+      },
+    }).addTo(group);
+  }
+
+  function initEvictionsSelector() {
+    var select = document.getElementById('evictions-indicator-select');
+    select.value = state.evictionsIndicator;
+    select.addEventListener('change', function () {
+      state.evictionsIndicator = select.value;
+      if (state.activeLayers.has('evictions')) buildEvictionsLayer(); else updateEvictionsLegend();
+    });
+    if (state.layerData.evictions) updateEvictionsLegend();
+  }
+
   // ── Info panel ─────────────────────────────────────────────
   function section(title, body) {
     return '<div class="info-section">' + (title ? '<h4>' + title + '</h4>' : '') + body + '</div>';
@@ -698,6 +774,23 @@
           row('Loans originated', (p.purchase_loans || 0).toLocaleString()) + r('investor_share') + r('denial_rate') + r('hispanic_share') + r('black_share')) +
         section('', note('Home Mortgage Disclosure Act data, 1–4 unit homes. Shares are withheld where there are fewer than 20 loans or applications. ' +
           'Cash purchases are not included, so investor buying is undercounted. Source: ' + link('https://ffiec.cfpb.gov/data-browser/', 'CFPB HMDA Data Browser') + '.'));
+    },
+    evictions: function (p) {
+      var m = evictionsMeta(), c = m.county || {}, I = EVICTION_INDICATORS;
+      function r(k, extra) { return row(I[k].short, I[k].fmt(p[k]) + (extra || ''), k === state.evictionsIndicator ? 'color:var(--accent);font-weight:600;' : ''); }
+      var after = c.after_window;
+      return '<h3>' + esc(p.name) + '</h3>' +
+        section('Eviction filings, ' + esc(m.period || ''),
+          r('filings_12mo') +
+          row('Renter households', p.renter_hh != null ? p.renter_hh.toLocaleString() + (p.renter_hh_moe != null ? ' <span class="moe">± ' + p.renter_hh_moe.toLocaleString() + '</span>' : '') : '—') +
+          r('filing_rate', c.filing_rate != null ? ' <span class="moe">county ' + c.filing_rate.toFixed(1) + '</span>' : '') +
+          r('change_vs_2324', p.base_2324 != null ? ' <span class="moe">vs ' + Math.round(p.base_2324) + '</span>' : '') +
+          r('change_vs_pre', p.base_pre != null ? ' <span class="moe">vs ' + Math.round(p.base_pre) + '</span>' : '')) +
+        (p.monthly ? section('Filings per month', sparkline(p.monthly, m.monthly_labels || [], '#fd8d3c', function (v) { return v; })) : '') +
+        section('', note('A filing is a case opened in a Harris County justice court, not a completed eviction. ' +
+          (after ? 'The map stops at ' + esc((m.period || '').split('– ').pop()) + ': from February 2026 the Eviction Lab file places only about 70–80% of Harris County filings in a census tract, so later tract counts would understate filings. ' : '') +
+          'Source: ' + link(m.source_url || 'https://evictionlab.org/eviction-tracking/', 'Eviction Lab, Eviction Tracking System') +
+          ' (data updated ' + esc(m.data_updated || '') + '); renters from Census ACS 2020–24.'));
     },
     political: function (p) {
       var c = partyColors[p.party] || partyColors.Unknown;
@@ -893,6 +986,7 @@
       initPoliticalSelector();
       initCapitalSelector();
       initLendingSelector();
+      initEvictionsSelector();
       initUI();
       var red = document.getElementById('layer-redlining');
       red.checked = true;

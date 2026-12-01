@@ -185,6 +185,29 @@
         </div>
       </div>
 
+      <div class="layer-group capital-flow-group" id="group-evictions">
+        <label class="layer-toggle">
+          <input type="checkbox" id="layer-evictions" data-layer="evictions">
+          <span class="toggle-switch"></span>
+          <span class="layer-name">Eviction Filings (by tract)</span>
+        </label>
+        <div class="layer-legend" id="legend-evictions">
+          <div class="capital-selector">
+            <label for="evictions-indicator-select" class="capital-select-label">Show</label>
+            <select id="evictions-indicator-select" class="capital-select">
+              <option value="filing_rate">Filings per 100 renter households</option>
+              <option value="filings_12mo">Number of filings</option>
+              <option value="change_vs_2324">Change from 2023–24</option>
+              <option value="change_vs_pre">Change from before the pandemic (2012–15)</option>
+            </select>
+          </div>
+          <div class="legend-gradient" id="evictions-gradient"></div>
+          <div class="legend-range"><span id="evictions-range-min"></span><span id="evictions-range-max"></span></div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> No data (few renters or too few filings to compare)</div>
+          <p class="legend-note" id="evictions-indicator-desc"></p>
+        </div>
+      </div>
+
       <div class="layer-group political-flow-group" id="group-political">
         <label class="layer-toggle">
           <input type="checkbox" id="layer-political" data-layer="political">
@@ -254,6 +277,7 @@
         <li><strong>Income, poverty, race &amp; ethnicity:</strong> U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, by census tract, via Census Reporter. Suppressed estimates are shown as “No data”.</li>
         <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer, effective flood maps for all of Harris County: the 1% annual-chance (“100-year”) zones and the 0.2% (“500-year”) zone, simplified to about 20 m for the web. For any specific address, check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a>.</li>
         <li><strong>Capital Flow:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026; Census ACS 2020–24 5-year estimates by ZIP Code Tabulation Area via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Descriptive measures only — no composite risk score.</li>
+        <li><strong>Eviction filings:</strong> <a href="https://evictionlab.org/eviction-tracking/houston-tx/" target="_blank" rel="noopener">Eviction Lab, Eviction Tracking System</a> (Princeton University), monthly filings by 2020 census tract for Harris County justice courts, per 100 renter households from Census ACS 2020–24 (table B25003). The map covers February 2025 to January 2026: from February 2026 the file places only about 70–80% of filings in a tract, so later tract counts would understate filings. Cite as Hepburn, Haas, Louis et al., <em>Eviction Tracking System: Version 3.0</em>, Princeton University, 2026. Script: <code>scripts/build_evictions.py</code>.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act loan records from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract. <strong>Home ownership</strong> (in Capital Flow): Harris Central Appraisal District 2026 certified roll. Owner types come from published keyword rules; large operators are matched by holding-company name or the operator's own office address; company-held homes built in the last two years (mostly developer inventory) are left out. Method and a check against the Kinder Institute's 2026 count: <code>scripts/capital/METHOD.md</code>.</li>
         <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 361 Harris County facilities, with self-reported releases by chemical. TRI covers listed industries above reporting thresholds and reports releases, not exposure.</li>
         <li><strong>Political districts:</strong> Census TIGERweb, Harris County and City of Houston boundaries; officeholders as of Sept 27, 2026 from official rosters (see <code>data/political/officeholders.json</code>).</li>
@@ -262,6 +286,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261130e"></script>
+  <script src="app.js?v=20261130f"></script>
 </body>
 </html>

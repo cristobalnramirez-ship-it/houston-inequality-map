@@ -9,6 +9,7 @@ Python scripts that fetch the map's data from public sources. None of them gener
 | `fetch_redlining.py` | Mapping Inequality national GeoJSON | No | Original HOLC area boundaries for Houston |
 | `build_census_acs.py` | Census Reporter (ACS 2020–24) | No | Updates tract income, poverty, race and ethnicity |
 | `build_tri.py` | EPA TRI Basic Data File (CSV download) | No | Toxic-release facilities in Harris County, with releases by chemical |
+| `build_evictions.py` | Eviction Lab ETS monthly CSV + Census Reporter B25003 | No | Eviction filings per tract, rate per 100 renter households, change from baselines |
 | `fetch_census.py` | TIGERweb + Census ACS API | **Yes** (free) | Tract geometry + income/demographics |
 | `fetch_flood_zones.py` | FEMA NFHL ArcGIS REST | No | Flood hazard areas (paginated, may be slow) |
 | `build_capital_flow.py` | Zillow ZHVI/ZORI + Census ACS | No | Builds data/capital/capital_flow.geojson (descriptive indicators, no composite score) |
@@ -19,6 +20,7 @@ Python scripts that fetch the map's data from public sources. None of them gener
 # No API key needed
 python fetch_redlining.py
 python build_tri.py --csv tri_2024_tx.csv --county HARRIS --out ../data/environment/tri_sites.geojson
+python build_evictions.py evictionlab_houston_monthly.csv harris_tracts_tenure_acs2024.json
 
 # Slow — FEMA API can take several minutes
 python fetch_flood_zones.py
