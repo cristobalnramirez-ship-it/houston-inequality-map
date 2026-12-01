@@ -1,60 +1,56 @@
 """
-Build Houston's HOLC redlining layer from Mapping Inequality.
+Build Houston's HOLC redlining layer from Mapping Inequality's original area boundaries.
 
 Source: Digital Scholarship Lab, University of Richmond — Mapping Inequality
-(Nelson, Winling, et al.), via the census-tract crosswalk published at
-https://github.com/americanpanorama/mapping-inequality-census-crosswalk
-License: CC BY-NC-SA 4.0 — credit Mapping Inequality wherever the layer is shown.
+(Robert K. Nelson, LaDale Winling, et al.), national GeoJSON of georeferenced HOLC areas:
+https://dsl.richmond.edu/panorama/redlining/static/mappinginequality.json
+License: CC BY-NC — credit Mapping Inequality wherever the layer is shown.
 
-The crosswalk splits each HOLC area along 2010 census-tract lines, so this
-script dissolves the pieces back into one polygon per HOLC area (area_id).
+These are the HOLC surveyors' boundaries as drawn on the 1937 map. An earlier version rebuilt
+the areas from the census-tract crosswalk, whose edges follow 2010 tract lines instead.
 
-Requires: shapely  (pip install shapely)
+Usage:  python fetch_redlining.py [path/to/mappinginequality.json]
+        (downloads the file if no path is given)
 """
 
 import json
 import os
+import sys
 import urllib.request
-from collections import defaultdict
-
-from shapely.geometry import shape, mapping
-from shapely.ops import unary_union
 
 OUTPUT_FILE = os.path.join(os.path.dirname(__file__), '..', 'data', 'redlining', 'houston_holc.geojson')
-URL = ("https://raw.githubusercontent.com/americanpanorama/mapping-inequality-census-crosswalk/"
-       "main/MIv3Areas_2010TractCrosswalk.geojson")
-KEEP = ['area_id', 'city', 'state', 'city_survey', 'cat', 'grade', 'label', 'res', 'com', 'ind']
+URL = "https://dsl.richmond.edu/panorama/redlining/static/mappinginequality.json"
 
 
-def rnd(c):
+def rnd(c, nd=6):
     if isinstance(c[0], (int, float)):
-        return [round(c[0], 5), round(c[1], 5)]
-    return [rnd(x) for x in c]
+        return [round(c[0], nd), round(c[1], nd)]
+    return [rnd(x, nd) for x in c]
 
 
 def main():
-    print(f"Downloading {URL} (~70 MB)...")
-    req = urllib.request.Request(URL, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        data = json.loads(r.read().decode('utf-8'))
-
-    parts = defaultdict(list)
-    for f in data['features']:
-        p = f['properties']
-        if p.get('city') == 'Houston' and p.get('state') == 'TX':
-            parts[p['area_id']].append(f)
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding='utf-8') as f:
+            data = json.load(f)
+    else:
+        print(f"Downloading {URL} ...")
+        with urllib.request.urlopen(urllib.request.Request(URL, headers={'User-Agent': 'Mozilla/5.0'}), timeout=300) as r:
+            data = json.loads(r.read())
 
     out = []
-    for area_id, fs in parts.items():
-        geom = unary_union([shape(f['geometry']).buffer(0) for f in fs]).buffer(0)
-        props = {k: fs[0]['properties'].get(k) for k in KEEP}
-        g = (props['grade'] or '').strip().upper()
-        props['grade'] = props['holc_grade'] = g if g in ('A', 'B', 'C', 'D') else None
-        props['label'] = (props['label'] or '').strip() or None
-        geo = mapping(geom)
+    for ft in data['features']:
+        p = ft['properties']
+        if p.get('city') != 'Houston' or p.get('state') != 'TX' or not ft.get('geometry'):
+            continue
+        g = (p.get('grade') or '').strip()
+        g = g if g in ('A', 'B', 'C', 'D') else None
+        props = {'area_id': p.get('area_id'), 'city': 'Houston', 'state': 'TX', 'city_survey': p.get('city_survey'),
+                 'cat': p.get('category'), 'grade': g, 'label': (p.get('label') or '').strip() or None,
+                 'res': p.get('residential'), 'com': p.get('commercial'), 'ind': p.get('industrial'), 'holc_grade': g}
         out.append({'type': 'Feature', 'properties': props,
-                    'geometry': {'type': geo['type'], 'coordinates': rnd(geo['coordinates'])}})
-
+                    'geometry': {'type': ft['geometry']['type'], 'coordinates': rnd(ft['geometry']['coordinates'])}})
+    out.sort(key=lambda f: f['properties']['area_id'])
+    os.makedirs(os.path.dirname(OUTPUT_FILE), exist_ok=True)
     with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
         json.dump({'type': 'FeatureCollection', 'features': out}, f)
     print(f"Saved {len(out)} HOLC areas to {OUTPUT_FILE}")

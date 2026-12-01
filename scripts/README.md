@@ -6,7 +6,8 @@ Python scripts that fetch the map's data from public sources. None of them gener
 
 | Script | Source | API Key? | Notes |
 |--------|--------|----------|-------|
-| `fetch_redlining.py` | Mapping Inequality census crosswalk | No | Downloads HOLC areas and dissolves tract-split pieces (needs `shapely`) |
+| `fetch_redlining.py` | Mapping Inequality national GeoJSON | No | Original HOLC area boundaries for Houston |
+| `build_census_acs.py` | Census Reporter (ACS 2020–24) | No | Updates tract income, poverty, race and ethnicity |
 | `build_tri.py` | EPA TRI Basic Data File (CSV download) | No | Toxic-release facilities in Harris County, with releases by chemical |
 | `fetch_census.py` | TIGERweb + Census ACS API | **Yes** (free) | Tract geometry + income/demographics |
 | `fetch_flood_zones.py` | FEMA NFHL ArcGIS REST | No | Flood hazard areas (paginated, may be slow) |

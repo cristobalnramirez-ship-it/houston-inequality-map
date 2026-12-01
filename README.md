@@ -19,11 +19,11 @@ It deploys as-is to any static host (GitHub Pages, Netlify, Vercel).
 
 | Layer | What it shows | Source | Vintage |
 |---|---|---|---|
-| HOLC Redlining | 47 graded areas (A–D) plus ungraded areas | Home Owners' Loan Corporation map of Houston, via [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/) (Nelson, Winling et al., CC BY-NC-SA 4.0) and its [census-tract crosswalk](https://github.com/americanpanorama/mapping-inequality-census-crosswalk), dissolved back to one polygon per area | Map dated 1937 ([BTAA catalog](https://geo.btaa.org/catalog/0b2e8605-b35c-40f6-afba-26c7b9d0c8e9)) |
+| HOLC Redlining | 47 graded areas (A–D) | Home Owners' Loan Corporation map of Houston: original area boundaries from [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/data) (Nelson, Winling et al., CC BY-NC) | Map dated 1937 ([BTAA catalog](https://geo.btaa.org/catalog/0b2e8605-b35c-40f6-afba-26c7b9d0c8e9)) |
 | Freeways | Eight freeways, drawn by decade; dates and affected neighborhoods on click | [Baker Institute](https://www.bakerinstitute.org/research/houstons-freeways-who-was-displaced-and-why), Houston Freeways, AARoads, TxDOT history (links on each feature) | 1946–2011 |
-| Median household income, poverty | By census tract | U.S. Census Bureau ACS 5-year | 2018–2022 |
-| Race and ethnicity | Majority group by tract | U.S. Census Bureau ACS 5-year | 2018–2022 |
-| Flood zones | FEMA 1% and 0.2% annual-chance zones | FEMA National Flood Hazard Layer (extract) | Current effective FIRMs |
+| Median household income, poverty | By census tract | U.S. Census Bureau ACS 5-year | 2020–2024 |
+| Race and ethnicity | Majority group by tract | U.S. Census Bureau ACS 5-year | 2020–2024 |
+| Flood zones | FEMA 1% and 0.2% annual-chance zones | FEMA National Flood Hazard Layer, all of Harris County (simplified to ~20 m) | Current effective FIRMs |
 | Capital Flow | Home-value and rent change, typical values, value-to-income, rent burden, renter share — by ZIP | [Zillow Research](https://www.zillow.com/research/data/) ZHVI and ZORI; Census ACS via [Census Reporter](https://censusreporter.org) | Zillow through Aug 2026; ACS 2020–24 |
 | Mortgage lending | Investor share of purchase mortgages, owner-occupant denial rate, Hispanic and Black borrower shares — by census tract | [CFPB HMDA Data Browser](https://ffiec.cfpb.gov/data-browser/) | 2023–2025 |
 | Home ownership (in Capital Flow) | Company-owned, large-operator-owned and out-of-state-owned single-family homes; share of recent buyers that are companies — by ZIP | [Harris Central Appraisal District](https://hcad.org/pdata/pdata-property-downloads.html) owner records; method and a check against the Kinder Institute's count in [`scripts/capital/METHOD.md`](scripts/capital/METHOD.md) | 2026 certified roll |
@@ -44,9 +44,9 @@ Census layers show one recent period and do not change with the timeline. Estima
 ```bash
 cd scripts
 pip install shapely
-python fetch_redlining.py          # Mapping Inequality → data/redlining/houston_holc.geojson
-python fetch_census.py YOUR_KEY    # ACS tract geometry + values (free key: api.census.gov/data/key_signup.html)
-python build_floods.py             # FEMA NFHL, paginated
+python fetch_redlining.py          # Mapping Inequality original HOLC areas → data/redlining/houston_holc.geojson
+python build_census_acs.py harris_tracts_acs2024.json   # ACS 2020–24 tract values from Census Reporter (no key)
+python build_floods.py             # FEMA NFHL for all of Harris County (or pass a saved query result)
 python build_tri.py --csv tri_2024_tx.csv --county HARRIS --out ../data/environment/tri_sites.geojson   # EPA TRI Basic Data File for Texas
 python fetch_political.py          # boundaries; names/parties come from data/political/officeholders.json
 python build_capital_flow.py --zhvi Zip_zhvi_....csv --zori Zip_zori_....csv   # after downloading Zillow's ZIP files
@@ -57,6 +57,6 @@ Update `data/political/officeholders.json` whenever a seat changes.
 
 ## Credits and license
 
-Redlining polygons: Robert K. Nelson, LaDale Winling, et al., *Mapping Inequality: Redlining in New Deal America*, Digital Scholarship Lab, University of Richmond — CC BY-NC-SA 4.0 (credit shown on the map). Basemap: [OpenFreeMap](https://openfreemap.org) dark style, © OpenMapTiles, data © OpenStreetMap contributors. Census, FEMA and EPA data are U.S. government works.
+Redlining polygons: Robert K. Nelson, LaDale Winling, et al., *Mapping Inequality: Redlining in New Deal America*, Digital Scholarship Lab, University of Richmond — CC BY-NC (credit shown on the map). Basemap: [OpenFreeMap](https://openfreemap.org) dark style, © OpenMapTiles, data © OpenStreetMap contributors. Census, FEMA and EPA data are U.S. government works.
 
 Built with Leaflet, chroma.js and noUiSlider.

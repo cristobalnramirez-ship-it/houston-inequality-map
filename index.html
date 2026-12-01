@@ -74,7 +74,7 @@
           <div class="legend-gradient" id="income-gradient"></div>
           <div class="legend-range"><span>$20K</span><span>$250K+</span></div>
           <div class="legend-item"><span class="legend-swatch" style="background:#3a3f47"></span> No data (suppressed)</div>
-          <p class="legend-note">Census ACS 2018–22 5-year estimates, by tract. Does not change with the timeline.</p>
+          <p class="legend-note">Census ACS 2020–24 5-year estimates, by tract. Does not change with the timeline.</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
           <div class="legend-item"><span class="legend-swatch" style="background:#7570b3"></span> Hispanic or Latino majority</div>
           <div class="legend-item"><span class="legend-swatch" style="background:#e7298a"></span> Asian majority</div>
           <div class="legend-item"><span class="legend-swatch" style="background:#9ca3af"></span> No majority</div>
-          <p class="legend-note">Census ACS 2018–22 5-year estimates, by tract. Does not change with the timeline.</p>
+          <p class="legend-note">Census ACS 2020–24 5-year estimates, by tract. Does not change with the timeline.</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@
         <div class="layer-legend" id="legend-floods">
           <div class="legend-item"><span class="legend-swatch" style="background:rgba(0,100,255,0.5)"></span> 1% annual chance (“100-year”)</div>
           <div class="legend-item"><span class="legend-swatch" style="background:rgba(0,100,255,0.18)"></span> 0.2% annual chance (“500-year”)</div>
-          <p class="legend-note">FEMA National Flood Hazard Layer extract; not an official determination.</p>
+          <p class="legend-note">FEMA National Flood Hazard Layer, all of Harris County, simplified to about 20 m. Not an official determination.</p>
         </div>
       </div>
 
@@ -249,10 +249,10 @@
       <p>This map layers Houston’s 1930s federal redlining grades with the freeways built through the city’s Black and Mexican-American neighborhoods, FEMA floodplains, and current Census income and race data, so you can see where historical decisions and today’s conditions line up.</p>
       <h3>Data sources</h3>
       <ul>
-        <li><strong>Redlining:</strong> Home Owners’ Loan Corporation map of Houston, dated 1937 in the <a href="https://geo.btaa.org/catalog/0b2e8605-b35c-40f6-afba-26c7b9d0c8e9" target="_blank" rel="noopener">Big Ten Academic Alliance catalog</a>. Polygons from <a href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Mapping Inequality</a> (Robert K. Nelson, LaDale Winling, et al., University of Richmond; CC BY-NC-SA 4.0), via its census-tract crosswalk.</li>
+        <li><strong>Redlining:</strong> Home Owners’ Loan Corporation map of Houston, dated 1937 in the <a href="https://geo.btaa.org/catalog/0b2e8605-b35c-40f6-afba-26c7b9d0c8e9" target="_blank" rel="noopener">Big Ten Academic Alliance catalog</a>. Polygons from <a href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Mapping Inequality</a> (Robert K. Nelson, LaDale Winling, et al., University of Richmond; CC BY-NC): the original area boundaries from its <a href="https://dsl.richmond.edu/panorama/redlining/data" target="_blank" rel="noopener">national download</a>.</li>
         <li><strong>Freeways:</strong> Simplified route lines, drawn only within the study area; dates and neighborhoods from the <a href="https://www.bakerinstitute.org/research/houstons-freeways-who-was-displaced-and-why" target="_blank" rel="noopener">Baker Institute</a>, Erik Slotboom’s <em>Houston Freeways</em>, AARoads and TxDOT history. Sources are linked on each freeway.</li>
-        <li><strong>Income, poverty, race &amp; ethnicity:</strong> U.S. Census Bureau, American Community Survey 2018–2022 5-year estimates, by census tract. Suppressed estimates are shown as “No data”.</li>
-        <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer (extract; may be incomplete — check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a> for any specific address).</li>
+        <li><strong>Income, poverty, race &amp; ethnicity:</strong> U.S. Census Bureau, American Community Survey 2020–2024 5-year estimates, by census tract, via Census Reporter. Suppressed estimates are shown as “No data”.</li>
+        <li><strong>Flood zones:</strong> FEMA National Flood Hazard Layer, effective flood maps for all of Harris County: the 1% annual-chance (“100-year”) zones and the 0.2% (“500-year”) zone, simplified to about 20 m for the web. For any specific address, check the <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener">FEMA Flood Map Service Center</a>.</li>
         <li><strong>Capital Flow:</strong> <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener">Zillow Research</a> Home Value Index (ZHVI) and Observed Rent Index (ZORI) by ZIP, through Aug 2026; Census ACS 2020–24 5-year estimates by ZIP Code Tabulation Area via <a href="https://censusreporter.org" target="_blank" rel="noopener">Census Reporter</a>. Descriptive measures only — no composite risk score.</li>
         <li><strong>Mortgage lending:</strong> Home Mortgage Disclosure Act loan records from the <a href="https://ffiec.cfpb.gov/data-browser/" target="_blank" rel="noopener">CFPB HMDA Data Browser</a>, by 2020 census tract. <strong>Home ownership</strong> (in Capital Flow): Harris Central Appraisal District 2026 certified roll. Owner types come from published keyword rules; large operators are matched by holding-company name or the operator's own office address; company-held homes built in the last two years (mostly developer inventory) are left out. Method and a check against the Kinder Institute's 2026 count: <code>scripts/capital/METHOD.md</code>.</li>
         <li><strong>Toxic releases:</strong> U.S. EPA <a href="https://www.epa.gov/toxics-release-inventory-tri-program/tri-basic-data-files-calendar-years-1987-present" target="_blank" rel="noopener">Toxics Release Inventory</a> Basic Data File, Texas, reporting year 2024: 361 Harris County facilities, with self-reported releases by chemical. TRI covers listed industries above reporting thresholds and reports releases, not exposure.</li>
@@ -262,6 +262,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261130d"></script>
+  <script src="app.js?v=20261130e"></script>
 </body>
 </html>

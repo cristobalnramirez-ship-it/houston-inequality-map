@@ -9,7 +9,7 @@
 
   // ── Constants ──────────────────────────────────────────────
   var HOLC_YEAR = 1937;          // Big Ten Academic Alliance catalog date for the Houston sheet
-  var ACS_LABEL = 'ACS 2018–22'; // Census ACS 5-year estimates
+  var ACS_LABEL = 'ACS 2020–24'; // Census ACS 5-year estimates
   var DECADE_MIN = 1930;
   var DECADE_MAX = 2020;
   var LOAD_TRI = true;   // data/environment/tri_sites.geojson, built by scripts/build_tri.py from EPA TRI
@@ -117,7 +117,7 @@
       }).addTo(state.map);
     }
     state.map.attributionControl.addAttribution(
-      'Redlining: <a href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Mapping Inequality</a> (Nelson, Winling et al., CC BY-NC-SA)'
+      'Redlining: <a href="https://dsl.richmond.edu/panorama/redlining/" target="_blank" rel="noopener">Mapping Inequality</a> (Nelson, Winling et al., CC BY-NC)'
     );
     ['redlining', 'highways', 'income', 'race', 'floods', 'pollution', 'capital', 'lending', 'political'].forEach(function (n) {
       state.layerGroups[n] = L.layerGroup();
