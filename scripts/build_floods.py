@@ -1,5 +1,5 @@
 """
-Build Harris County's FEMA flood-zone layer (data/environment/flood_zones.geojson).
+Build a county FEMA flood-zone layer (default: Harris County -> data/environment/flood_zones.geojson).
 
 Source: FEMA National Flood Hazard Layer, Flood Hazard Zones (S_FLD_HAZ_AR),
 https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28
@@ -9,6 +9,7 @@ Kept: the 1% annual-chance zones (Special Flood Hazard Areas: A, AE, AH, AO, V, 
 Usage:
   python build_floods.py                       # query FEMA for the whole county (DFIRM 48201C)
   python build_floods.py nfhl_harris.geojson   # or build from a saved query result
+  python build_floods.py --dfirm 48061C --county Cameron --out ../data/environment/flood_zones.geojson   # another county
 
 Geometry is generalized to about 20 m (FEMA's maxAllowableOffset 0.0002 degrees), repaired,
 and adjacent pieces of the same zone are merged. For any single address, use the official map:
@@ -17,9 +18,9 @@ https://msc.fema.gov/portal/home
 Requires: shapely
 """
 
+import argparse
 import json
 import os
-import sys
 import time
 import urllib.parse
 import urllib.request
@@ -30,7 +31,7 @@ from shapely.ops import unary_union
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'environment', 'flood_zones.geojson')
 URL = 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query'
-WHERE = "DFIRM_ID='48201C' AND (SFHA_TF='T' OR ZONE_SUBTY='0.2 PCT ANNUAL CHANCE FLOOD HAZARD')"
+WHERE = "DFIRM_ID='{dfirm}' AND (SFHA_TF='T' OR ZONE_SUBTY='0.2 PCT ANNUAL CHANCE FLOOD HAZARD')"
 
 ZONES = {
     'A': ('high', '1% annual chance ("100-year") flood zone; no base flood elevation determined.'),
@@ -43,10 +44,10 @@ ZONES = {
 }
 
 
-def fetch():
+def fetch(dfirm):
     feats, offset = [], 0
     while True:
-        q = urllib.parse.urlencode({'where': WHERE, 'outFields': 'FLD_ZONE,ZONE_SUBTY,SFHA_TF', 'returnGeometry': 'true',
+        q = urllib.parse.urlencode({'where': WHERE.format(dfirm=dfirm), 'outFields': 'FLD_ZONE,ZONE_SUBTY,SFHA_TF', 'returnGeometry': 'true',
                                     'outSR': '4326', 'maxAllowableOffset': '0.0002', 'geometryPrecision': '5',
                                     'orderByFields': 'OBJECTID', 'resultOffset': offset, 'resultRecordCount': 500,
                                     'f': 'geojson'})
@@ -63,11 +64,17 @@ def fetch():
 
 
 def main():
-    if len(sys.argv) > 1:
-        with open(sys.argv[1], encoding='utf-8') as f:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('saved', nargs='?', help='a saved FEMA query result (GeoJSON); omit to query FEMA')
+    ap.add_argument('--dfirm', default='48201C', help='FEMA flood map ID for the county (Harris 48201C, Cameron 48061C)')
+    ap.add_argument('--county', default='Harris')
+    ap.add_argument('--out', default=OUT)
+    args = ap.parse_args()
+    if args.saved:
+        with open(args.saved, encoding='utf-8') as f:
             raw = json.load(f)['features']
     else:
-        raw = fetch()
+        raw = fetch(args.dfirm)
 
     by_zone = {}
     for ft in raw:
@@ -99,13 +106,13 @@ def main():
                         'properties': {'zone': zone, 'flood_risk': risk, 'zone_description': desc, 'sfha': zone != 'X'}})
     # Draw the 0.2% zone first so the 1% zones sit on top of it
     out.sort(key=lambda f: 0 if f['properties']['zone'] == 'X' else 1)
-    meta = {'source': 'FEMA National Flood Hazard Layer (S_FLD_HAZ_AR), Harris County DFIRM 48201C',
+    meta = {'source': f'FEMA National Flood Hazard Layer (S_FLD_HAZ_AR), {args.county} County DFIRM {args.dfirm}',
             'source_url': 'https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28',
             'kept': '1% annual-chance zones (SFHA) and the 0.2% annual-chance zone', 'generalized_to_m': 20}
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, 'w', encoding='utf-8') as f:
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, 'w', encoding='utf-8') as f:
         json.dump({'type': 'FeatureCollection', 'metadata': meta, 'features': out}, f, separators=(',', ':'))
-    print(f'{len(out)} polygons ({len(raw)} FEMA features in); {os.path.getsize(OUT) / 1e6:.1f} MB')
+    print(f'{len(out)} polygons ({len(raw)} FEMA features in); {os.path.getsize(args.out) / 1e6:.1f} MB')
 
 
 if __name__ == '__main__':
